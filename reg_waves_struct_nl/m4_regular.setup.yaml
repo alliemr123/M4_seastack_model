@@ -1,0 +1,6 @@
+model_file: m4_regular.model.yaml
+simulation_file: m4_regular.simulation.yaml
+hydro_file: m4_regular.hydro.yaml
+
+# Separate from copied linear-case results. Frames remain rigid/non-hydrodynamic.
+output_directory: outputs_nonlinear

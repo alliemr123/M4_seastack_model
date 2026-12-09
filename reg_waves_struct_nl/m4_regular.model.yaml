@@ -1,0 +1,333 @@
+chrono-version: 10.0
+
+# ---------------------------------------------------------------------------
+# M4 rigid campaign-equivalent physics with the revised 31-member frame visuals.
+# Physical body properties, initial equilibrium poses, joints and PTO match
+# ../reg_campaign/case_2527/case_2527.model.yaml. Hull meshes and hydrodynamics use
+# the matching newcog reference (float body origins are their true COGs).
+#
+# The 16 fore / 15 aft BOX visuals reproduce the FEA layout in hinge-local
+# coordinates. They add NO mass, inertia, stiffness, contact geometry or FEA.
+# The two rigid frame bodies retain the CAMPAIGN mass distribution:
+# fore 7255 kg, aft 2677 kg; whole-device mass 37909 kg.
+# Changing visual sections does not redistribute these explicit body masses.
+# No member-level structural forces or deflections are calculated.
+#
+# Wave conditions remain controlled separately by m4_regular.hydro.yaml.
+# This case uses instantaneous wetted-surface nonlinear hydrostatics and incident
+# pressure; radiation/diffraction stay linear. It is under investigation for large
+# motions and hull emergence. Visual meshes are COG-local; pressure meshes are
+# in the BEM frame. See m4_regular.hydro.yaml for the active pressure settings.
+# ---------------------------------------------------------------------------
+
+model:
+  name: "M4_1-2-1_regular_model"
+  angle_degrees: false
+
+  data_path:
+    type: RELATIVE
+    root: "."
+
+  bodies:
+    # --- Four hydrodynamic floats (mass = ref float + ballast, per M4L_4fl*.for) ---
+    - name: body1            # bow
+      location: [13.29538, 0.0, -0.73857]
+      orientation: [0.999998901, 0.0, 0.001482722, 0.0]
+      mass: 3398.0
+      fixed: false
+      inertia:
+        moments: [3760.0, 3760.0, 1690.3]
+        products: [0, 0, 0]
+      com:
+        location: [0.0, 0.0, 0.0]
+        orientation: [0, 0, 0]
+      visualization:
+        model_file: ../assets/geometry_newcog/bow.obj
+        color: [0.12, 0.47, 0.71]
+
+    - name: body2            # mid_port
+      location: [-0.00612, 3.503, 0.46208]
+      orientation: [0.999998901, 0.0, 0.001482722, 0.0]
+      mass: 4819.0
+      fixed: false
+      inertia:
+        moments: [6893.7, 6893.7, 3780.1]
+        products: [0, 0, 0]
+      com:
+        location: [0.0, 0.0, 0.0]
+        orientation: [0, 0, 0]
+      visualization:
+        model_file: ../assets/geometry_newcog/mid_port.obj
+        color: [0.17, 0.63, 0.17]
+
+    - name: body3            # mid_stbd
+      location: [-0.00612, -3.503, 0.46208]
+      orientation: [0.999998901, 0.0, 0.001482722, 0.0]
+      mass: 4819.0
+      fixed: false
+      inertia:
+        moments: [6893.7, 6893.7, 3780.1]
+        products: [0, 0, 0]
+      com:
+        location: [0.0, 0.0, 0.0]
+        orientation: [0, 0, 0]
+      visualization:
+        model_file: ../assets/geometry_newcog/mid_stbd.obj
+        color: [0.17, 0.63, 0.17]
+
+    - name: body4            # aft
+      location: [-7.96994, 0.0, -1.20984]
+      orientation: [0.999990114, 0.0, -0.00444645, 0.0]
+      mass: 14941.0
+      fixed: false
+      inertia:
+        moments: [23462.4, 23462.4, 22814.5]
+        products: [0, 0, 0]
+      com:
+        location: [0.0, 0.0, 0.0]
+        orientation: [0, 0, 0]
+      visualization:
+        model_file: ../assets/geometry_newcog/aft.obj
+        color: [0.84, 0.15, 0.16]
+
+    # --- Connecting structure: M4 1-2-1 truss (two rigid frames) ---
+    # Topology from the EWTEC/Albany device drawings:
+    #   * Fore frame (Body 1, rigid): the bow float ties to BOTH mid floats via two
+    #     long struts, the two mid floats are joined by a thick central beam, and a
+    #     short column rises from that beam to the pivot O = (0, 0, 2.10 m).
+    #   * Aft frame (Body 2): the aft float ties to the top of the central beam via
+    #     two struts meeting at O; that joint is the rotational hinge + PTO.
+    # Each frame is ONE rigid body carrying its struts as BOX shapes, locked to its
+    # floats (a star/tree -- no closed kinematic loops). Both frame origins sit at O.
+    - name: fore_frame
+      location: [0.0, 0.0, 2.19207]
+      orientation: [0.999998901, 0.0, 0.001482722, 0.0]
+      mass: 7255.0
+      fixed: false
+      inertia:
+        moments: [32187.4, 151292.3, 183370.3]
+        products: [0, 0, 0]
+      com:
+        location: [3.76, 0.0, -0.70]
+        orientation: [0, 0, 0]
+      visualization:
+        shapes:
+          - type: BOX          # fore_port
+            dimensions: [12.9452535081, 0.45, 0.3]
+            location: [6.3470612559, 1.85, -0.810007103464]
+            orientation: [0.0686217040897, 0.0685826889862, 0.703569519774, 0.703972589909]
+            color: [0.55, 0.55, 0.58]
+          - type: BOX          # fore_stbd
+            dimensions: [12.9452535081, 0.45, 0.3]
+            location: [6.3470612559, -1.85, -0.810007103464]
+            orientation: [-0.0685826889862, -0.0686217040897, 0.703972589909, 0.703569519774]
+            color: [0.55, 0.55, 0.58]
+          - type: BOX          # fore_brace_1
+            dimensions: [3.66247515682, 0.225, 0.15]
+            location: [11.1101456943, -0.3125, -0.810008985018]
+            orientation: [-0.182206742526, -0.182475949895, 0.683696837131, 0.682687238481]
+            color: [0.55, 0.55, 0.58]
+          - type: BOX          # fore_brace_2
+            dimensions: [4.42026291914, 0.225, 0.15]
+            location: [7.93475606869, 0.3125, -0.810007730649]
+            orientation: [0.265617006178, 0.265069803247, 0.654756846361, 0.65610904397]
+            color: [0.55, 0.55, 0.58]
+          - type: BOX          # fore_brace_3
+            dimensions: [5.36551248944, 0.225, 0.15]
+            location: [4.7593664431, -0.3125, -0.810006476279]
+            orientation: [-0.31906491874, -0.319828367474, 0.631589264869, 0.630081259434]
+            color: [0.55, 0.55, 0.58]
+          - type: BOX          # fore_brace_4_port
+            dimensions: [4.43769075921, 0.225, 0.15]
+            location: [1.5839768175, 1.55, -0.81000522191]
+            orientation: [0.266945244184, 0.266393010958, 0.654216317432, 0.655573039658]
+            color: [0.55, 0.55, 0.58]
+          - type: BOX          # fore_brace_4_stbd
+            dimensions: [4.43769075921, 0.225, 0.15]
+            location: [1.5839768175, -1.55, -0.81000522191]
+            orientation: [-0.266393010958, -0.266945244184, 0.655573039658, 0.654216317432]
+            color: [0.55, 0.55, 0.58]
+          - type: BOX          # fore_transverse_1
+            dimensions: [2.45, 0.3375, 0.225]
+            location: [9.52245088149, 0, -0.810008357834]
+            orientation: [0.500740811377, 0.49925808939, 0.49925808939, 0.500740811377]
+            color: [0.55, 0.55, 0.58]
+          - type: BOX          # fore_transverse_2
+            dimensions: [3.7, 0.3375, 0.225]
+            location: [6.3470612559, 0, -0.810007103464]
+            orientation: [0.500740811377, 0.49925808939, 0.49925808939, 0.500740811377]
+            color: [0.55, 0.55, 0.58]
+          - type: BOX          # fore_transverse_3
+            dimensions: [4.95, 0.3375, 0.225]
+            location: [3.1716716303, 0, -0.810005849095]
+            orientation: [0.500740811377, 0.49925808939, 0.49925808939, 0.500740811377]
+            color: [0.55, 0.55, 0.58]
+          - type: BOX          # fore_cross
+            dimensions: [7.006, 0.65, 1.3]
+            location: [-8.53758942651e-08, 0, -0.60999968356]
+            orientation: [0.500740811377, 0.49925808939, 0.49925808939, 0.500740811377]
+            color: [0.55, 0.55, 0.58]
+          - type: BOX          # pivot_column
+            dimensions: [0.60999968356, 0.45, 0.3]
+            location: [-4.26879471326e-08, 0, -0.30499984178]
+            orientation: [-0.50000003499, 0.50000003499, 0.49999996501, 0.49999996501]
+            color: [0.55, 0.55, 0.58]
+          - type: BOX          # bow_mount_port
+            dimensions: [1.19999999908, 0.45, 0.3]
+            location: [13.2978405066, 0.6, -0.810009608997]
+            orientation: [0.707106781187, 0.707106781187, -1.88901984594e-09, 1.88901984594e-09]
+            color: [0.55, 0.55, 0.58]
+          - type: BOX          # bow_mount_stbd
+            dimensions: [1.19999999908, 0.45, 0.3]
+            location: [13.2978405066, -0.6, -0.810009608997]
+            orientation: [0.707106781187, 0.707106781187, -1.88901984594e-09, 1.88901984594e-09]
+            color: [0.55, 0.55, 0.58]
+          - type: BOX          # bow_mount_front
+            dimensions: [1.2, 0.45, 0.3]
+            location: [13.8978405062, 0, -0.810009605792]
+            orientation: [0.500740811377, 0.49925808939, 0.49925808939, 0.500740811377]
+            color: [0.55, 0.55, 0.58]
+          - type: BOX          # bow_mount_back
+            dimensions: [1.2, 0.45, 0.3]
+            location: [12.6978405071, 0, -0.810009612203]
+            orientation: [0.500740811377, 0.49925808939, 0.49925808939, 0.500740811377]
+            color: [0.55, 0.55, 0.58]
+
+    - name: aft_frame
+      location: [0.0, 0.0, 2.19207]
+      orientation: [0.999990114, 0.0, -0.00444645, 0.0]
+      mass: 2677.0
+      fixed: false
+      inertia:
+        moments: [3128.5, 20290.2, 23006.5]
+        products: [0, 0, 0]
+      com:
+        location: [-4.70, 0.0, -0.29]
+        orientation: [0, 0, 0]
+      visualization:
+        shapes:
+          - type: BOX          # aft_port_root
+            dimensions: [2.60330528214, 0.45, 0.3]
+            location: [-1.29296735812, 2.1, -0.15011665079]
+            orientation: [0.040842699415, -0.040842699415, 0.705926252455, 0.705926252455]
+            color: [0.6, 0.45, 0.25]
+          - type: BOX          # aft_stbd_root
+            dimensions: [2.60330528214, 0.45, 0.3]
+            location: [-1.29296735812, -2.1, -0.15011665079]
+            orientation: [0.040842699415, -0.040842699415, 0.705926252455, 0.705926252455]
+            color: [0.6, 0.45, 0.25]
+          - type: BOX          # aft_port_tip
+            dimensions: [4.55581541015, 0.45, 0.3]
+            location: [-4.78169711307, 1.55, -0.555166644797]
+            orientation: [-0.0472243245366, -0.125700961012, 0.695066764554, 0.706294077835]
+            color: [0.6, 0.45, 0.25]
+          - type: BOX          # aft_stbd_tip
+            dimensions: [4.55581541015, 0.45, 0.3]
+            location: [-4.78169711307, -1.55, -0.555166644797]
+            orientation: [0.125700961012, 0.0472243245366, 0.706294077835, 0.695066764554]
+            color: [0.6, 0.45, 0.25]
+          - type: BOX          # aft_brace_1_port
+            dimensions: [3.34472695328, 0.225, 0.15]
+            location: [-1.29296735812, 1.05, -0.15011665079]
+            orientation: [-0.207071199653, -0.265617462746, 0.653178798669, 0.678178692328]
+            color: [0.6, 0.45, 0.25]
+          - type: BOX          # aft_brace_1_stbd
+            dimensions: [3.34472695328, 0.225, 0.15]
+            location: [-1.29296735812, -1.05, -0.15011665079]
+            orientation: [0.265617462746, 0.207071199653, 0.678178692328, 0.653178798669]
+            color: [0.6, 0.45, 0.25]
+          - type: BOX          # aft_brace_2
+            dimensions: [4.26718449728, 0.225, 0.15]
+            location: [-3.68381591731, 0.275, -0.427699970856]
+            orientation: [-0.330879481072, -0.365012449455, 0.602457235866, 0.62795697281]
+            color: [0.6, 0.45, 0.25]
+          - type: BOX          # aft_brace_3
+            dimensions: [3.37473902574, 0.225, 0.15]
+            location: [-5.87957831415, -0.275, -0.682633314073]
+            orientation: [0.317909534969, 0.271312070587, 0.655561356887, 0.628937672021]
+            color: [0.6, 0.45, 0.25]
+          - type: BOX          # aft_transverse_1
+            dimensions: [4.2, 0.3375, 0.225]
+            location: [-2.58593471624, 0, -0.30023330158]
+            orientation: [0.497771832232, 0.502218282261, 0.502218282261, 0.497771832232]
+            color: [0.6, 0.45, 0.25]
+          - type: BOX          # aft_transverse_2
+            dimensions: [3.1, 0.3375, 0.225]
+            location: [-4.78169711839, 0, -0.555166640133]
+            orientation: [0.497771832232, 0.502218282261, 0.502218282261, 0.497771832232]
+            color: [0.6, 0.45, 0.25]
+          - type: BOX          # aft_fork
+            dimensions: [4.2, 0.45, 0.3]
+            location: [0, 0, 0]
+            orientation: [0.497771832232, 0.502218282261, 0.502218282261, 0.497771832232]
+            color: [0.6, 0.45, 0.25]
+          - type: BOX          # aft_mount_port
+            dimensions: [1.99999999154, 0.45, 0.3]
+            location: [-7.97745950568, 1, -0.810099990828]
+            orientation: [0.707106781187, 0.707106781187, -9.94907774706e-10, 9.94907774754e-10]
+            color: [0.6, 0.45, 0.25]
+          - type: BOX          # aft_mount_stbd
+            dimensions: [1.99999999154, 0.45, 0.3]
+            location: [-7.97745950568, -1, -0.810099990828]
+            orientation: [0.707106781187, 0.707106781187, -9.94907774706e-10, 9.94907774754e-10]
+            color: [0.6, 0.45, 0.25]
+          - type: BOX          # aft_mount_front
+            dimensions: [2, 0.45, 0.3]
+            location: [-6.97745950991, 0, -0.810099988014]
+            orientation: [0.497771832232, 0.502218282261, 0.502218282261, 0.497771832232]
+            color: [0.6, 0.45, 0.25]
+          - type: BOX          # aft_mount_back
+            dimensions: [2, 0.45, 0.3]
+            location: [-8.97745950145, 0, -0.810099993642]
+            orientation: [0.497771832232, 0.502218282261, 0.502218282261, 0.497771832232]
+            color: [0.6, 0.45, 0.25]
+
+  joints:
+    # Fore frame rigidly carries bow + both mid floats (star/tree, no loop)
+    - name: lock_fore_bow
+      type: LOCK
+      body1: fore_frame
+      body2: body1
+      location: [13.29538, 0.0, 1.04263]     # strut / lid-top interface
+
+    - name: lock_fore_midport
+      type: LOCK
+      body1: fore_frame
+      body2: body2
+      location: [-0.00612, 3.503, 1.08208]   # strut / lid-top interface
+
+    - name: lock_fore_midstbd
+      type: LOCK
+      body1: fore_frame
+      body2: body3
+      location: [-0.00612, -3.503, 1.08208]  # strut / lid-top interface
+
+    # Aft frame rigidly carries the aft float
+    - name: lock_aft
+      type: LOCK
+      body1: aft_frame
+      body2: body4
+      location: [-7.96994, 0.0, 1.01106]     # strut / lid-top interface
+
+    # Single transverse hinge at pivot O: aft frame pitches on the fore frame
+    - name: hinge_pivot
+      type: REVOLUTE
+      body1: aft_frame
+      body2: fore_frame
+      location: [0.0, 0.0, 2.19207]
+      axis: [0, 1, 0]
+
+  rsdas:
+    # Rotational PTO (linear damper) across the hinge. 200 kN*m*s/rad is the value
+    # Howe et al. (EWTEC 2023) used in the linear model that matched the basin-measured
+    # RAOs; the Fortran reference (Bmech4 = 6.0*10^4.5 = 189,736) is within 5% of it.
+    # Published range identified in basin tests: 60-400 kN*m*s.
+    - name: pto
+      type: RSDA
+      body1: aft_frame
+      body2: fore_frame
+      location: [0.0, 0.0, 2.19207]
+      axis: [0, 1, 0]
+      spring_coefficient: 0
+      damping_coefficient: 200000
+      free_angle: 0.0

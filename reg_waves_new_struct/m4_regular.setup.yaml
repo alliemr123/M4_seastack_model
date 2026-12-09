@@ -1,0 +1,6 @@
+model_file: m4_regular.model.yaml
+simulation_file: m4_regular.simulation.yaml
+hydro_file: m4_regular.hydro.yaml
+
+# Preserve existing results while reviewing the revised rigid visualization.
+output_directory: outputs_rigid_campaign_aligned

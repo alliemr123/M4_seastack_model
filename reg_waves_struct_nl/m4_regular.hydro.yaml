@@ -1,0 +1,54 @@
+hydrodynamics:
+  # Four hydrodynamic floats. Body order matches m4.h5:
+  #   body1 = bow, body2 = mid_port, body3 = mid_stbd, body4 = aft
+  # The two rigid frame bodies are non-hydrodynamic and are not listed here.
+  bodies:
+    - name: body1
+      h5_file: ../assets/hydroData/m4_newcog_dirs.h5
+      # Instantaneous wetted-surface hydrostatics and nonlinear incident pressure.
+      # This M4 setup is under investigation: at H=2 m, T=4 s prior tests showed
+      # large motions and full hull emergence; slamming/re-entry are not modelled.
+      mesh_file: ../assets/meshes_bem_obj/bow.obj
+      wetted_surface: instantaneous
+    - name: body2
+      h5_file: ../assets/hydroData/m4_newcog_dirs.h5
+      mesh_file: ../assets/meshes_bem_obj/mid_port.obj
+      wetted_surface: instantaneous
+    - name: body3
+      h5_file: ../assets/hydroData/m4_newcog_dirs.h5
+      mesh_file: ../assets/meshes_bem_obj/mid_stbd.obj
+      wetted_surface: instantaneous
+    - name: body4
+      h5_file: ../assets/hydroData/m4_newcog_dirs.h5
+      mesh_file: ../assets/meshes_bem_obj/aft.obj
+      wetted_surface: instantaneous
+
+  waves:
+    type: regular
+    # Radiation and BEM diffraction remain linear even with instantaneous wetting.
+    height: 2
+    period: 4.0
+    direction: 180
+    depth: 12
+    ramp_duration: 20.0
+    ramp_type: cosine
+
+  # Radiation and BEM diffraction remain linear; no BEM rerun is needed.
+  excitation:
+    method: frequency_domain
+
+  radiation:
+    method: rirf_convolution
+    smoothing:
+      type: sg
+      window_length: 5
+    taper:
+      start_percent: 0.8
+      end_percent: 1.0
+      final_amplitude: 0.0
+    diagnostics:
+      export_csv: true
+
+  divergence:
+    max_angular_velocity: 10.0
+    max_velocity: 40.0
