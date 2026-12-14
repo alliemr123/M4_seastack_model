@@ -1,0 +1,19 @@
+{
+  "inputs": {
+    "lines_m4_new.txt": "09844bd22900fe345d6a5e5c27c85fa5551ad5bf582f4706aaae824964d3912f",
+    "m4_regular.model.yaml": "7c553282b107cb08d3d787b4a25487da675e9558822cccb69ddeb7754742702e",
+    "lines_m4_new_warm.txt": "6ab5811828422a819734cf24bfb2df024503cc7dc21e9e3868ea3c9a3341e41b",
+    "moordyn.dll": "a7bc2f4cc2fdb332796094276794339b23fc7b8b1090828200440fd6536316f3",
+    "wave_frequencies.txt": "5f0898142de55fb53f6caf175f50c03fd20915525e382cf416792e07c59cd307"
+  },
+  "pose": [
+    13.29538,
+    0.0,
+    -0.73857,
+    0.0,
+    0.00296544508588109,
+    0.0
+  ],
+  "state_sha256": "26d1eeb172952ed24a4e8e792d5acb0ffb45ba5b532b10e3f45acfde5c4135c8",
+  "absolute_validation": null
+}
